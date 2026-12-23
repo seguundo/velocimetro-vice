@@ -1,0 +1,21 @@
+VELOCÍMETRO VICE 1.2.1 (GTA VI 1.0.2.1)
+
+Precisa do Vodka com o Kerosene 0.13.5 ou mais novo.
+
+INSTALAR
+1. Feche o jogo.
+2. Copie VelocimetroVice.asi para a pasta mods do Vodka, ao lado do Kerosene.asi.
+3. Abra o jogo e entre num veículo.
+
+ESCOLHER O VISUAL
+Menu do Kerosene > Complementos (Addons, em inglês) > Velocímetro Vice > Visual:
+Painel Clássico, Digital Anos 80 ou Minimalista.
+Ali também dá para trocar km/h por mph e esconder giro e marcha.
+
+POSIÇÃO, TAMANHO E TRANSPARÊNCIA
+Menu do Kerosene > Configurações (Settings) > HUD Widgets.
+
+REMOVER
+Feche o jogo e apague VelocimetroVice.asi da pasta mods.
+
+Usa partes do Kerosene (licença MIT, em LICENCA-Kerosene.txt).
