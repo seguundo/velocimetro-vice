@@ -63,6 +63,7 @@ constexpr uint32_t kBuild = 1794606036u;
 uint64_t image = 0;
 bool layoutOk = false;
 int faults = 0;
+uint64_t restUntil = 0;  // depois de 3 falhas seguidas a leitura descansa e tenta de novo
 
 bool sig(uint32_t rva, const void* bytes, size_t n) {
     unsigned char b[16];
@@ -86,7 +87,12 @@ uint64_t component(uint32_t rva, uint32_t ecs) {
     __except (EXCEPTION_EXECUTE_HANDLER) { ++faults; return 0; }
 }
 bool readDrive(Guid g) {
-    if (!layoutOk || faults >= 3) return false;
+    if (!layoutOk || GetTickCount64() < restUntil) return false;
+    if (faults >= 3) {
+        faults = 0, restUntil = GetTickCount64() + 10000;
+        api->log(ctx, KEROSENE_LOG_WARNING, "falha ao ler giro e marcha: nova tentativa em 10 s");
+        return false;
+    }
     const uint64_t v = resolveVehicle(g);
     uint32_t ecs = 0;
     if (!v || !rd(v + 0x9C, ecs) || !ecs || component(0x575280, ecs)) return false;
@@ -103,11 +109,21 @@ bool readDrive(Guid g) {
     r *= 9.549296586f, red *= 9.549296586f;
     if (!(r >= 0 && r <= 40000) || !(red >= 1000 && red <= 25000)) return false;
     gear = now == reverse ? -1 : (cvt || count - first == 1) ? 100 : now - first + 1;  // 100: marcha unica, "D"
-    rpm = r, redline = red;
+    rpm = r, redline = red, faults = 0;
     return true;
 }
 
 // ---- pausa ----
+// O jogo avisa na propria memoria quando esta pausado (enderecos: GTA-VI-Minimap-Speedometer). So leitura, so no build
+// conhecido. Sem esse aviso, uma parada longa vale como pausa; um engasgo curto nao pode derrubar o painel.
+bool gamePaused() {
+    if (!layoutOk) return false;
+    uint64_t p = 0;
+    unsigned char flag = 0;
+    uint32_t state = 0;
+    return (rd(image + 0x078AEF10, p) && rd(p + 1, flag) && (flag & 1)) || (rd(image + 0x074F8AC8, p) && rd(p + 0x10, state) && state == 4);
+}
+uint64_t longStop() { return layoutOk ? 1500 : 600; }
 // Na pausa o jogo para de chamar os mods e o ultimo desenho fica preso na tela. Uma linha paralela percebe a parada
 // e recorta so o retangulo do painel da janela de desenho; quando o jogo volta, desfaz. Metodo do Kerosene (MIT),
 // drivetrain_visibility.cpp.
@@ -140,9 +156,9 @@ HWND findOverlay() {
 }
 HWND cutWindow = nullptr;
 HRGN cutRegion = nullptr;
-void cut(HWND w, const Frame& f) {
+bool cut(HWND w, const Frame& f) {
     RECT r{};
-    if (!GetClientRect(w, &r) || r.right < 64 || r.bottom < 64) return;
+    if (!GetClientRect(w, &r) || r.right < 64 || r.bottom < 64) return false;
     HRGN whole = CreateRectRgn(0, 0, r.right, r.bottom), copy = CreateRectRgn(0, 0, 0, 0);
     HRGN hole = CreateRectRgn(int(f.x * r.right) - 12, int(f.y * r.bottom) - 12, int((f.x + f.w) * r.right) + 12,
                               int((f.y + f.h) * r.bottom) + 12);
@@ -152,8 +168,10 @@ void cut(HWND w, const Frame& f) {
         cutWindow = w, cutRegion = copy;
     } else {
         DeleteObject(whole), DeleteObject(copy);
+        copy = nullptr;
     }
     DeleteObject(hole);
+    return copy != nullptr;
 }
 void uncut() {
     if (!cutRegion) return;
@@ -164,18 +182,19 @@ void uncut() {
 }
 // Um temporizador do Windows, e nao uma linha propria: assim nada segura este arquivo na memoria, e o Insert
 // (recarregar mods) troca a versao antiga pela nova de verdade.
-HANDLE timer = nullptr;
+PTP_TIMER timer = nullptr;
 volatile LONG busy = 0;
-void CALLBACK watch(void*, BOOLEAN) {
+void CALLBACK watch(PTP_CALLBACK_INSTANCE, void*, PTP_TIMER) {
     if (InterlockedCompareExchange(&busy, 1, 0)) return;
     if (!quit) {
-        static uint64_t tried = 0;
+        static uint64_t done = 0;  // a parada que ja foi recortada
         const auto dpi = SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         const Frame f = lastFrame();
-        if (f.at != tried) uncut();
-        if (f.at && f.at != tried && GetTickCount64() > f.at + 230) {
-            tried = f.at;
-            if (HWND w = findOverlay()) cut(w, f);
+        if (f.at != done) uncut();
+        const uint64_t age = f.at ? GetTickCount64() - f.at : 0;
+        if (f.at && f.at != done && (age > longStop() || (age > 90 && gamePaused()))) {
+            HWND w = findOverlay();  // escondida (Alt+Tab)? tenta de novo na proxima volta
+            if (w && cut(w, f)) done = f.at;
         }
         if (dpi) SetThreadDpiAwarenessContext(dpi);
     }
@@ -183,34 +202,54 @@ void CALLBACK watch(void*, BOOLEAN) {
 }
 void startWatch() {
     quit = 0;
-    if (!timer && !CreateTimerQueueTimer(&timer, nullptr, watch, nullptr, 40, 25, WT_EXECUTEDEFAULT)) timer = nullptr;
+    if (timer || !(timer = CreateThreadpoolTimer(watch, nullptr, nullptr))) return;
+    ULARGE_INTEGER due;
+    due.QuadPart = uint64_t(-400000ll);  // comeca em 40 ms
+    FILETIME ft = {due.LowPart, due.HighPart};
+    SetThreadpoolTimer(timer, &ft, 25, 0);
 }
+// Chamado tambem pelo DllMain: cancela as chamadas que ainda nao comecaram e so espera a que ja esta rodando.
 void stopWatch() {
     if (!timer) return;
     InterlockedExchange(&quit, 1);
-    DeleteTimerQueueTimer(nullptr, timer, INVALID_HANDLE_VALUE);  // espera a chamada em andamento acabar
+    SetThreadpoolTimer(timer, nullptr, 0, 0);
+    // O recorte manda mensagens para a janela de desenho; se ela for desta mesma linha, ficar so esperando travaria tudo.
+    for (MSG m; InterlockedCompareExchange(&busy, 0, 0); Sleep(1)) PeekMessageW(&m, nullptr, 0, 0, PM_NOREMOVE | PM_QS_SENDMESSAGE);
+    WaitForThreadpoolTimerCallbacks(timer, TRUE);
+    CloseThreadpoolTimer(timer);
     timer = nullptr;
     uncut();
 }
 
 // ---- a cada quadro ----
-void KEROSENE_CALL tick(void*, double dt) {
+// Anota no ViceHook.log por que o painel sumiu ou voltou (no maximo 60 linhas por carregamento).
+void note(const char* why) {
+    static const char* last = nullptr;
+    static int lines = 0;
+    if (why == last || lines >= 60) return;
+    last = why, ++lines;
+    char s[96];
+    snprintf(s, sizeof s, "painel: %s", why);
+    api->log(ctx, KEROSENE_LOG_INFO, s);
+}
+__attribute__((noinline)) void update(double dt) {
     static float shown = 0, shownRpm = 0;
     static uint32_t clock = 0;
-    static double still = 0;
+    static uint64_t lastAdvance = 0, lastCar = 0, holdUntil = 0;
+    static int hiddenTicks = 0;
+    const uint64_t wall = GetTickCount64();
+    const char* why = "desligado no menu";
     bool show = false;
     if (optOn) {
-        // Relogio do jogo parado = pausa ou mapa aberto: esconde.
-        const uint32_t now = native<uint32_t>(0x582C0998B0981713ull);
-        still = now == clock ? still + dt : 0;
-        clock = now;
+        why = "fora do carro";
         const Guid me = native<Guid>(0x6471F11FF69D8A77ull);
-        if ((me.a || me.b) && (native<uint64_t>(0xE2DA35F466854298ull, me, uint64_t(0), uint64_t(0), uint64_t(0)) & 0xFF)) {
+        const bool alive = me.a || me.b;
+        if (alive && (native<uint64_t>(0xE2DA35F466854298ull, me, uint64_t(0), uint64_t(0), uint64_t(0)) & 0xFF)) {
             const Guid v = native<Guid>(0xE5D157829F6B52FEull, me, uint64_t(0));
             if ((v.a || v.b) && (native<uint64_t>(0xD1F0E9882BD42914ull, v) & 0xFF)) {
                 const bool fresh = v.a != car.a || v.b != car.b || !inCar;
                 if (v.a != car.a || v.b != car.b) topSeen = 0;
-                car = v, show = true;
+                car = v, show = true, lastCar = wall;
                 float s = native<float>(0x5ACC207E04945AEFull, v);
                 if (!(s >= 0 && s < 500)) s = 0;
                 const float k = fresh ? 1.f : 1.f - std::exp(-float(dt) / .10f), kr = fresh ? 1.f : 1.f - std::exp(-float(dt) / .05f);
@@ -221,14 +260,47 @@ void KEROSENE_CALL tick(void*, double dt) {
                 if (haveRpm) shownRpm += (rpm - shownRpm) * kr, rpm = shownRpm;
             }
         }
+        // O jogo as vezes responde "fora do carro" por um quadro: segura o painel um instante.
+        if (!show && inCar && wall - lastCar < 250) show = true;
+        inCar = show;
+
+        const uint32_t now = native<uint32_t>(0x582C0998B0981713ull);
+        if (now != clock || !lastAdvance) lastAdvance = wall;
+        clock = now;
+        const char* hide = nullptr;
+        uint64_t wait = 0;
+        if (gamePaused()) hide = "jogo pausado", wait = 65;
+        else if (wall - lastAdvance > longStop()) hide = "relogio do jogo parado", wait = 300;
+        else if (alive && (native<uint64_t>(0x7D0DA88AD501AD08ull, me, uint64_t(0)) & 0xFF)) hide = "celular aberto", wait = 300;
+        static const char* held = "";
+        if (hide) holdUntil = wall + wait, held = hide;
+        if (show && wall < holdUntil) show = false, why = held;
+    } else {
+        inCar = false;
     }
-    inCar = show;
-    api->hud_set_visible(ctx, hud, show && still < .25);
+    note(show ? "visivel" : why);
+    api->hud_set_visible(ctx, hud, show);
     KeroHudInfoV1 i = {sizeof i};
-    if (show && api->hud_get_info(ctx, hud, &i) == KEROSENE_OK && i.on_screen)
+    const bool seen = show && api->hud_get_info(ctx, hud, &i) == KEROSENE_OK && i.on_screen;
+    hiddenTicks = seen ? 0 : hiddenTicks + 1;
+    if (seen)
         publish({GetTickCount64(), i.x, i.y, i.width, i.height});
-    else
+    else if (hiddenTicks > 2)  // antes disso o ultimo desenho ainda pode estar na tela: mantem o recorte
         publish({});
+}
+// Um erro nao passa daqui: sem isto o Kerosene desligaria o mod e o recorte da pausa ficaria preso na tela.
+uint64_t brokenUntil = 0;
+void broken(const char* where) {
+    brokenUntil = GetTickCount64() + 5000;
+    inCar = false;
+    publish({});
+    api->hud_set_visible(ctx, hud, 0);
+    api->log(ctx, KEROSENE_LOG_WARNING, where);
+}
+void KEROSENE_CALL tick(void*, double dt) {
+    if (GetTickCount64() < brokenUntil) return;
+    __try { update(dt); }
+    __except (EXCEPTION_EXECUTE_HANDLER) { broken("erro ao ler o carro: nova tentativa em 5 s"); }
 }
 
 // ---- desenho (mesmas medidas da previa.py) ----
@@ -361,7 +433,7 @@ void drawMinimal(const View& w) {
         for (int i = 1; i < w.rmax; ++i) quad(x + len * i / w.rmax - .6f, y, 1.2f, h, 0x0C0A16B0);
 }
 
-void KEROSENE_CALL draw(void*, const KeroHudFrameV1* f) {
+__attribute__((noinline)) void paint(const KeroHudFrameV1* f) {
     const bool demo = !inCar;
     if (demo && !(f->flags & KEROSENE_FRAME_EDITING)) return;
     const float unit = optUnit ? 2.2369363f : 3.6f;
@@ -416,6 +488,11 @@ void KEROSENE_CALL draw(void*, const KeroHudFrameV1* f) {
     text(x, y + 46 + .061f * 12, "RPM", 12, BRANCO | 0xD7, true);
 }
 
+void KEROSENE_CALL draw(void*, const KeroHudFrameV1* f) {
+    __try { paint(f); }
+    __except (EXCEPTION_EXECUTE_HANDLER) { broken("erro ao desenhar: nova tentativa em 5 s"); }
+}
+
 // ---- idioma: o mesmo do Kerosene (settings.ini, language=). Portugues em pt-*, ingles em todos os outros. ----
 bool portuguese = false;
 const char* tr(const char* pt, const char* en) { return portuguese ? pt : en; }
@@ -450,7 +527,7 @@ KEROSENE_EXPORT int32_t KEROSENE_CALL kerosene_addon_info(KeroseneAddonInfoV1* o
     out->abi_minor = 3;
     snprintf(out->id, sizeof out->id, "velocimetro.vice");
     snprintf(out->name, sizeof out->name, "Velocímetro Vice / Vice Speedometer");
-    snprintf(out->version, sizeof out->version, "1.3.0");
+    snprintf(out->version, sizeof out->version, "1.3.1");
     return KEROSENE_OK;
 }
 KEROSENE_EXPORT int32_t KEROSENE_CALL kerosene_addon_init(const KeroseneApiV1* a) {
@@ -460,6 +537,8 @@ KEROSENE_EXPORT int32_t KEROSENE_CALL kerosene_addon_init(const KeroseneApiV1* a
         api->log(ctx, KEROSENE_LOG_ERROR, "ViceHook.dll nao encontrada");
         return KEROSENE_ERROR;
     }
+    // Religado sem sair da memoria: volta ao que o menu novo mostra; os valores salvos chegam depois.
+    optOn = optRpm = true, optUnit = optLook = 0, inCar = false, faults = 0, restUntil = brokenUntil = 0;
     checkLayout();
     api->log(ctx, KEROSENE_LOG_INFO, layoutOk ? "pronto, com giro e marcha" : "pronto, sem giro e marcha (outra versao do jogo)");
 
@@ -483,7 +562,7 @@ KEROSENE_EXPORT int32_t KEROSENE_CALL kerosene_addon_init(const KeroseneApiV1* a
     KeroHudDescV1 d = {sizeof d};
     d.id = "painel", d.name = title, d.description = tr("Velocidade, giro e marcha do veículo.", "Your vehicle's speed, RPM and gear.");
     d.width = 420, d.height = 300;
-    d.anchor = KEROSENE_ANCHOR_BOTTOM_RIGHT, d.x = -24, d.y = -24;
+    d.anchor = KEROSENE_ANCHOR_BOTTOM_RIGHT, d.x = -24, d.y = -260;  // acima das mensagens do celular
     d.redraw_hz = 30, d.draw = draw;
     hud = api->hud_create(ctx, &d);
     if (!hud) return KEROSENE_ERROR;

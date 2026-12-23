@@ -51,6 +51,6 @@ Só precisa do [Zig](https://ziglang.org/download/) (usei o 0.17.1). Com `zig` n
 
 ## Licença e créditos
 
-Código sob licença [MIT](LICENSE). Usa a interface de complementos e partes do [Kerosene](https://github.com/ACDevkit/Kerosene), também MIT ([licença](LICENCA-Kerosene.txt)). Feito com ajuda do Claude Code.
+Código sob licença [MIT](LICENSE). Usa a interface de complementos e partes do [Kerosene](https://github.com/ACDevkit/Kerosene), também MIT ([licença](LICENCA-Kerosene.txt)). O aviso de pausa usa endereços documentados pelo [GTA-VI-Minimap-Speedometer](https://github.com/nvianin/GTA-VI-Minimap-Speedometer) (MIT). Feito com ajuda do Claude Code.
 
 Projeto de fã, sem ligação com a Rockstar Games, a Take-Two ou os autores do Kerosene.

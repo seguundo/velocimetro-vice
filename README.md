@@ -51,6 +51,6 @@ You only need [Zig](https://ziglang.org/download/) (built with 0.17.1). With `zi
 
 ## License and credits
 
-[MIT](LICENSE). Uses the addon API and parts of [Kerosene](https://github.com/ACDevkit/Kerosene), also MIT ([license](LICENCA-Kerosene.txt)). Made with help from Claude Code.
+[MIT](LICENSE). Uses the addon API and parts of [Kerosene](https://github.com/ACDevkit/Kerosene), also MIT ([license](LICENCA-Kerosene.txt)). Pause detection uses addresses documented by [GTA-VI-Minimap-Speedometer](https://github.com/nvianin/GTA-VI-Minimap-Speedometer) (MIT). Made with help from Claude Code.
 
 A fan project, not affiliated with Rockstar Games, Take-Two or the Kerosene authors.
