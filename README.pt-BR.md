@@ -18,7 +18,12 @@ Velocímetro para GTA VI com velocidade, giro do motor e marcha, em três visuai
 | **Digital Anos 80** | Barras de giro subindo e números de display, como nos carros da época |
 | **Minimalista** | Sem fundo: número grande, marcha e uma barra fina de giro |
 
-- O giro fica vermelho perto do corte de cada carro.
+- **Quatro temas de cor:** Vice, Neon Azul, Clássico Branco e Vermelho Esportivo, em qualquer visual.
+- **Luz de dano:** um motor que acende amarelo e depois vermelho.
+- **Luzes de troca de marcha**, e giro vermelho perto do corte de cada veículo.
+- **Painéis por veículo:** giro grande na moto, bússola no barco e altímetro no avião.
+- **Recordes:** máxima e melhor 0 a 100 km/h (0 a 60 mph) de cada modelo, até fechar o jogo.
+- **Animação ao entrar** no veículo.
 - km/h ou mph.
 - Menu em português ou inglês, seguindo o idioma do Kerosene.
 - Aparece ao entrar num veículo e some a pé e na pausa.
@@ -42,7 +47,7 @@ Para remover, feche o jogo e apague `VelocimetroVice.asi`.
 
 No menu do Kerosene:
 
-- **Complementos > Velocímetro Vice:** visual, unidade, ligar e desligar o giro e a marcha.
+- **Complementos > Velocímetro Vice:** visual, cores, unidade e uma chave para cada recurso.
 - **Configurações > HUD Widgets:** posição, tamanho e transparência.
 
 ## Compilar

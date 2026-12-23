@@ -18,7 +18,12 @@ A speedometer with **speed, RPM and current gear**, in three styles you can swit
 | **80s Digital** | Rising RPM bars and segment digits, like a dashboard from the era |
 | **Minimalist** | No background: a big number, the gear and a thin RPM bar |
 
-- RPM turns red near each vehicle's own redline.
+- **Four color themes:** Vice, Neon Blue, Classic White and Sport Red, in any style.
+- **Damage light:** an engine icon that turns yellow, then red.
+- **Shift lights**, and RPM that turns red near each vehicle's own redline.
+- **Vehicle panels:** big tachometer on bikes, compass on boats, altimeter on aircraft.
+- **Records:** top speed and best 0-100 km/h (0-60 mph) per model, kept until you close the game.
+- **Startup sweep** when you get in.
 - km/h or mph.
 - Menu in English or Portuguese, following Kerosene's language.
 - Shows when you get in a vehicle, hides on foot and in the pause menu.
@@ -42,7 +47,7 @@ To remove it, close the game and delete `VelocimetroVice.asi`.
 
 In the Kerosene menu:
 
-- **Addons > Vice Speedometer:** style, units, RPM and gear on or off.
+- **Addons > Vice Speedometer:** style, colors, units, and a switch for each feature.
 - **Settings > HUD Widgets:** position, size and opacity.
 
 ## Build

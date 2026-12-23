@@ -1,4 +1,4 @@
-﻿VELOCÍMETRO VICE 1.3.1 (GTA VI 1.0.2.1)
+﻿VELOCÍMETRO VICE 1.4.2 (GTA VI 1.0.2.1)
 
 Precisa do Kerosene 0.13.5 ou mais novo. Testado no Vodka.
 (English below)
@@ -11,7 +11,8 @@ INSTALAR
 ESCOLHER O VISUAL
 Menu do Kerosene > Complementos (Addons, em inglês) > Velocímetro Vice > Visual:
 Painel Clássico, Digital Anos 80 ou Minimalista.
-Ali também dá para trocar km/h por mph e esconder giro e marcha.
+Ali também ficam: cores, km/h ou mph, giro e marcha, luz de dano, luzes de troca,
+painéis de moto, barco e avião, animação ao entrar e recordes de cada veículo (até fechar o jogo).
 
 POSIÇÃO, TAMANHO E TRANSPARÊNCIA
 Menu do Kerosene > Configurações (Settings) > HUD Widgets.
@@ -23,7 +24,7 @@ Usa partes do Kerosene (licença MIT, em LICENCA-Kerosene.txt).
 
 ------------------------------------------------------------
 
-VICE SPEEDOMETER 1.3.1 (GTA VI 1.0.2.1)
+VICE SPEEDOMETER 1.4.2 (GTA VI 1.0.2.1)
 
 Requires Kerosene 0.13.5 or newer. Tested on Vodka.
 
@@ -33,7 +34,8 @@ INSTALL
 3. Start the game and get in a vehicle.
 
 SETTINGS
-Kerosene menu > Addons > Vice Speedometer: style, km/h or mph, RPM and gear.
+Kerosene menu > Addons > Vice Speedometer: style, colors, km/h or mph, RPM and gear,
+damage light, shift lights, bike/boat/aircraft panels, startup sweep and vehicle records (until you close the game).
 Kerosene menu > Settings > HUD Widgets: position, size and opacity.
 
 REMOVE
