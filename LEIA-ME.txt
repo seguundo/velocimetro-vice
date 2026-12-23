@@ -1,10 +1,11 @@
-VELOCÍMETRO VICE 1.2.1 (GTA VI 1.0.2.1)
+﻿VELOCÍMETRO VICE 1.3.0 (GTA VI 1.0.2.1)
 
-Precisa do Vodka com o Kerosene 0.13.5 ou mais novo.
+Precisa do Kerosene 0.13.5 ou mais novo. Testado no Vodka.
+(English below)
 
 INSTALAR
 1. Feche o jogo.
-2. Copie VelocimetroVice.asi para a pasta mods do Vodka, ao lado do Kerosene.asi.
+2. Copie VelocimetroVice.asi para a pasta mods, ao lado do Kerosene.asi.
 3. Abra o jogo e entre num veículo.
 
 ESCOLHER O VISUAL
@@ -19,3 +20,23 @@ REMOVER
 Feche o jogo e apague VelocimetroVice.asi da pasta mods.
 
 Usa partes do Kerosene (licença MIT, em LICENCA-Kerosene.txt).
+
+------------------------------------------------------------
+
+VICE SPEEDOMETER 1.3.0 (GTA VI 1.0.2.1)
+
+Requires Kerosene 0.13.5 or newer. Tested on Vodka.
+
+INSTALL
+1. Close the game.
+2. Copy VelocimetroVice.asi into the mods folder, next to Kerosene.asi.
+3. Start the game and get in a vehicle.
+
+SETTINGS
+Kerosene menu > Addons > Vice Speedometer: style, km/h or mph, RPM and gear.
+Kerosene menu > Settings > HUD Widgets: position, size and opacity.
+
+REMOVE
+Close the game and delete VelocimetroVice.asi from the mods folder.
+
+Uses parts of Kerosene (MIT license, see LICENCA-Kerosene.txt).

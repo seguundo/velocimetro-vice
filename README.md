@@ -1,68 +1,56 @@
-# Velocímetro Vice
+# Vice Speedometer for GTA VI
 
-Velocímetro para GTA VI com velocidade, giro do motor e marcha, em três visuais para escolher.
+A speedometer with **speed, RPM and current gear**, in three styles you can switch in game.
 
-> **Precisa do [Kerosene](https://github.com/ACDevkit/Kerosene).** Este mod é um complemento dele e não funciona sozinho.
+> **Requires [Kerosene](https://github.com/ACDevkit/Kerosene).** This is a Kerosene addon and does nothing on its own.
 
-**[Baixar a versão mais recente](https://github.com/seguundo/velocimetro-vice/releases/latest)** · [English](#english)
+**[Download the latest version](https://github.com/seguundo/velocimetro-vice/releases/latest)** · [Português](README.pt-BR.md)
 
-![Os três visuais: Painel Clássico, Digital Anos 80 e Minimalista](visuais.png)
+![The three styles: Classic Gauges, 80s Digital and Minimalist](visuais.png)
 
-*Imagem ilustrativa: os mostradores são os do mod, sobre um cenário simulado.*
+*Illustration: the gauges are the mod's own, drawn over a simulated scene.*
 
-## Visuais
+## Styles
 
-| Visual | Como é |
+| Style | Look |
 |---|---|
-| **Painel Clássico** (padrão) | Dois relógios com ponteiro: velocidade no grande, giro e marcha no pequeno |
-| **Digital Anos 80** | Barras de giro subindo e números de display, como nos carros da época |
-| **Minimalista** | Sem fundo: número grande, marcha e uma barra fina de giro |
+| **Classic Gauges** (default) | Two needle dials: speed on the big one, RPM and gear on the small one |
+| **80s Digital** | Rising RPM bars and segment digits, like a dashboard from the era |
+| **Minimalist** | No background: a big number, the gear and a thin RPM bar |
 
-- O giro fica vermelho perto do corte de cada carro.
-- km/h ou mph.
-- Aparece ao entrar num veículo e some a pé e na pausa.
+- RPM turns red near each vehicle's own redline.
+- km/h or mph.
+- Menu in English or Portuguese, following Kerosene's language.
+- Shows when you get in a vehicle, hides on foot and in the pause menu.
 
-## Requisitos
+## Requirements
 
-- **Kerosene 0.13.5 ou mais novo** (testado na 0.14.5-alpha)
-- **GTA VI 1.0.2.1**. Em outra versão do jogo, o giro e a marcha não aparecem.
-- Testado no **Vodka**. Em outros emuladores que o Kerosene aceita, ainda não foi testado.
+- **Kerosene 0.13.5 or newer** (tested on 0.14.5-alpha)
+- **GTA VI 1.0.2.1**. On any other game version, RPM and gear don't show.
+- Tested on **Vodka**. Not tested yet on the other emulators Kerosene supports.
 
-## Instalar
+## Install
 
-1. Instale o Kerosene e confirme que o menu dele abre no jogo.
-2. Feche o jogo.
-3. Baixe o zip em [Releases](https://github.com/seguundo/velocimetro-vice/releases/latest) e copie `VelocimetroVice.asi` para a pasta `mods`, ao lado do `Kerosene.asi`.
-4. Abra o jogo e entre num veículo.
+1. Install Kerosene and check that its menu opens in game.
+2. Close the game.
+3. Download the zip from [Releases](https://github.com/seguundo/velocimetro-vice/releases/latest) and copy `VelocimetroVice.asi` into the `mods` folder, next to `Kerosene.asi`.
+4. Start the game and get in a vehicle.
 
-Para remover, feche o jogo e apague `VelocimetroVice.asi`.
+To remove it, close the game and delete `VelocimetroVice.asi`.
 
-## Configurar
+## Settings
 
-No menu do Kerosene:
+In the Kerosene menu:
 
-- **Complementos > Velocímetro Vice:** visual, unidade, ligar e desligar o giro e a marcha.
-- **Configurações > HUD Widgets:** posição, tamanho e transparência.
+- **Addons > Vice Speedometer:** style, units, RPM and gear on or off.
+- **Settings > HUD Widgets:** position, size and opacity.
 
-## Compilar
+## Build
 
-Só precisa do [Zig](https://ziglang.org/download/) (usei o 0.17.1). Com `zig` no PATH, rode `compilar.bat`.
+You only need [Zig](https://ziglang.org/download/) (built with 0.17.1). With `zig` on your PATH, run `compilar.bat`.
 
----
+## License and credits
 
-## English
+[MIT](LICENSE). Uses the addon API and parts of [Kerosene](https://github.com/ACDevkit/Kerosene), also MIT ([license](LICENCA-Kerosene.txt)). Made with help from Claude Code.
 
-A speedometer for GTA VI with speed, RPM and gear, in three looks: **Painel Clássico** (two analog dials, the default), **Digital Anos 80** (80s digital dash) and **Minimalista** (no background).
-
-> **Requires [Kerosene](https://github.com/ACDevkit/Kerosene) 0.13.5 or newer.** This is a Kerosene addon and does nothing on its own.
-
-- **Install:** close the game, then copy `VelocimetroVice.asi` from the [latest release](https://github.com/seguundo/velocimetro-vice/releases/latest) into the `mods` folder, next to `Kerosene.asi`.
-- **Settings:** Kerosene menu > Addons > Velocímetro Vice. *Visual* picks the look, *Unidade* switches km/h and mph. The menu is in Portuguese.
-- **Position, size, opacity:** Settings > HUD Widgets.
-- **Compatibility:** tested on Vodka with GTA VI 1.0.2.1. RPM and gear only show on that game version.
-
-## Licença e créditos
-
-Código sob licença [MIT](LICENSE). Usa a interface de complementos e partes do [Kerosene](https://github.com/ACDevkit/Kerosene), também MIT ([licença](LICENCA-Kerosene.txt)). Feito com ajuda do Claude Code.
-
-Projeto de fã, sem ligação com a Rockstar Games, a Take-Two ou os autores do Kerosene.
+A fan project, not affiliated with Rockstar Games, Take-Two or the Kerosene authors.

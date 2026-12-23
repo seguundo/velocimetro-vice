@@ -416,6 +416,23 @@ void KEROSENE_CALL draw(void*, const KeroHudFrameV1* f) {
     text(x, y + 46 + .061f * 12, "RPM", 12, BRANCO | 0xD7, true);
 }
 
+// ---- idioma: o mesmo do Kerosene (settings.ini, language=). Portugues em pt-*, ingles em todos os outros. ----
+bool portuguese = false;
+const char* tr(const char* pt, const char* en) { return portuguese ? pt : en; }
+void readLanguage() {
+    portuguese = false;
+    char dir[1024];
+    wchar_t path[1100];
+    if (api->get_data_dir(ctx, dir, sizeof dir) != KEROSENE_OK || !MultiByteToWideChar(CP_UTF8, 0, dir, -1, path, 1024)) return;
+    wcscat(path, L"..\\..\\settings.ini");  // de Kerosene\addons\<id>\ para Kerosene
+    FILE* f = _wfopen(path, L"rb");
+    if (!f) return;
+    char line[512], value[16];
+    while (fgets(line, sizeof line, f))
+        if (sscanf(line, " language = %15s", value) == 1) portuguese = !_strnicmp(value, "pt", 2);
+    fclose(f);
+}
+
 // ---- menu ----
 void KEROSENE_CALL onShow(void*, int32_t v) { optOn = v != 0; }
 void KEROSENE_CALL onRpm(void*, int32_t v) { optRpm = v != 0; }
@@ -432,8 +449,8 @@ KEROSENE_EXPORT int32_t KEROSENE_CALL kerosene_addon_info(KeroseneAddonInfoV1* o
     out->abi_major = KEROSENE_ADDON_ABI_MAJOR;
     out->abi_minor = 3;
     snprintf(out->id, sizeof out->id, "velocimetro.vice");
-    snprintf(out->name, sizeof out->name, "Velocímetro Vice");
-    snprintf(out->version, sizeof out->version, "1.2.1");
+    snprintf(out->name, sizeof out->name, "Velocímetro Vice / Vice Speedometer");
+    snprintf(out->version, sizeof out->version, "1.3.0");
     return KEROSENE_OK;
 }
 KEROSENE_EXPORT int32_t KEROSENE_CALL kerosene_addon_init(const KeroseneApiV1* a) {
@@ -446,16 +463,25 @@ KEROSENE_EXPORT int32_t KEROSENE_CALL kerosene_addon_init(const KeroseneApiV1* a
     checkLayout();
     api->log(ctx, KEROSENE_LOG_INFO, layoutOk ? "pronto, com giro e marcha" : "pronto, sem giro e marcha (outra versao do jogo)");
 
-    const KeroMenu m = api->menu_create(ctx, "Velocímetro Vice");
-    api->item_set_saved(ctx, api->add_toggle(ctx, m, "Mostrar Velocímetro", "Aparece sozinho quando você entra num veículo.", 1, onShow, nullptr), 1);
-    static const char* const looks[] = {"Painel Clássico", "Digital Anos 80", "Minimalista"};
-    api->item_set_saved(ctx, api->add_list(ctx, m, "Visual", "Escolha a cara do velocímetro.", looks, 3, 0, onLook, nullptr), 1);
-    api->item_set_saved(ctx, api->add_toggle(ctx, m, "Conta-giros e Marcha", "Giro do motor e marcha, em qualquer visual.", 1, onRpm, nullptr), 1);
+    readLanguage();
+    const char* const title = tr("Velocímetro Vice", "Vice Speedometer");
+    const KeroMenu m = api->menu_create(ctx, title);
+    const auto toggle = [&](const char* label, const char* about, KeroToggleFn fn) {
+        api->item_set_saved(ctx, api->add_toggle(ctx, m, label, about, 1, fn, nullptr), 1);
+    };
+    toggle(tr("Mostrar Velocímetro", "Show Speedometer"),
+           tr("Aparece sozinho quando você entra num veículo.", "Shows by itself when you get in a vehicle."), onShow);
+    const char* const looks[] = {tr("Painel Clássico", "Classic Gauges"), tr("Digital Anos 80", "80s Digital"), tr("Minimalista", "Minimalist")};
+    api->item_set_saved(ctx, api->add_list(ctx, m, tr("Visual", "Style"), tr("Escolha a cara do velocímetro.", "Pick how the speedometer looks."),
+                                           looks, 3, 0, onLook, nullptr), 1);
+    toggle(tr("Conta-giros e Marcha", "RPM and Gear"),
+           tr("Giro do motor e marcha, em qualquer visual.", "Engine RPM and current gear, in any style."), onRpm);
     static const char* const units[] = {"km/h", "mph"};
-    api->item_set_saved(ctx, api->add_list(ctx, m, "Unidade", "Quilômetros ou milhas por hora.", units, 2, 0, onUnit, nullptr), 1);
+    api->item_set_saved(ctx, api->add_list(ctx, m, tr("Unidade", "Units"), tr("Quilômetros ou milhas por hora.", "Kilometres or miles per hour."),
+                                           units, 2, 0, onUnit, nullptr), 1);
 
     KeroHudDescV1 d = {sizeof d};
-    d.id = "painel", d.name = "Velocímetro Vice", d.description = "Velocidade, giro e marcha do veículo.";
+    d.id = "painel", d.name = title, d.description = tr("Velocidade, giro e marcha do veículo.", "Your vehicle's speed, RPM and gear.");
     d.width = 420, d.height = 300;
     d.anchor = KEROSENE_ANCHOR_BOTTOM_RIGHT, d.x = -24, d.y = -24;
     d.redraw_hz = 30, d.draw = draw;
